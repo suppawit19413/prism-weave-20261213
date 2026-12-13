@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070913" />
+  <title>Prism Weave — Optical Laser &amp; Color Puzzle</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338b6ff'/%3E%3Cstop offset='50%25' stop-color='%23f055ff'/%3E%3Cstop offset='100%25' stop-color='%23ffd93d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230b1022'/%3E%3Cpolygon points='32,10 54,50 10,50' fill='none' stroke='url(%23g)' stroke-width='4.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='36' r='6' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header / HUD -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="prismGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38b6ff" />
+                <stop offset="50%" stop-color="#f055ff" />
+                <stop offset="100%" stop-color="#ffd93d" />
+              </linearGradient>
+            </defs>
+            <polygon points="18,4 32,30 4,30" fill="rgba(56,182,255,0.12)" stroke="url(#prismGrad)" stroke-width="2.4" stroke-linejoin="round" />
+            <circle cx="18" cy="21" r="3.2" fill="#fff" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" data-i18n="appTitle">Prism Weave</h1>
+          <span class="brand-subtitle" id="levelBadge">Level 1 / 12</span>
+        </div>
+      </div>
+
+      <div class="hud-stats" aria-live="polite">
+        <div class="stat-pill" title="Targets Lit">
+          <span class="stat-label" data-i18n="targetsLabel">Crystals</span>
+          <span class="stat-value" id="targetsStat">0 / 1</span>
+        </div>
+        <div class="stat-pill" title="Moves">
+          <span class="stat-label" data-i18n="movesLabel">Moves</span>
+          <span class="stat-value" id="movesStat">0</span>
+        </div>
+        <div class="stat-pill hide-xs" title="Total Stars">
+          <span class="stat-label" data-i18n="starsLabel">Stars</span>
+          <span class="stat-value" id="totalStarsStat">★ 0</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnLevels" type="button" aria-label="Levels" data-i18n-title="levelsBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+          <span class="btn-label" data-i18n="levelsBtn">Levels</span>
+        </button>
+
+        <button class="icon-btn" id="btnHelp" type="button" aria-label="Guide" data-i18n-title="guideBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="btn-label" data-i18n="guideBtn">Guide</span>
+        </button>
+
+        <button class="icon-btn" id="btnSound" type="button" aria-label="Toggle Sound" data-i18n-title="soundBtn">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn" id="langTH" data-lang="th">TH</button>
+          <button type="button" class="lang-btn active" id="langEN" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Stage + Side/Bottom Control Panel -->
+    <main class="workspace">
+      <!-- Board Stage -->
+      <section class="stage-column">
+        <div class="level-banner">
+          <div class="level-info">
+            <h2 class="level-name" id="levelTitle">First Reflection</h2>
+            <p class="level-tip" id="levelTip">Place a mirror to guide the beam into the crystal.</p>
+          </div>
+          <button class="mode-chip" id="btnEndless" type="button">
+            <span class="dot"></span>
+            <span id="endlessLabel" data-i18n="endlessMode">Endless Mode</span>
+          </button>
+        </div>
+
+        <div class="board-frame" id="boardFrame">
+          <canvas id="gameCanvas" tabindex="0" aria-label="Prism Weave Optical Board"></canvas>
+          <div class="status-toast" id="statusToast" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Control Dock (Bottom on mobile portrait, Right sidebar on desktop & landscape) -->
+      <aside class="control-dock">
+        <div class="dock-section">
+          <div class="dock-header">
+            <span class="dock-title" data-i18n="opticsTray">Optics Tray</span>
+            <span class="dock-hint" id="selectedHint" data-i18n="tapToPlace">Tap tile to place</span>
+          </div>
+          <div class="tool-tray" id="toolTray" role="radiogroup" aria-label="Optical Tools">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="dock-section actions-grid">
+          <button type="button" class="action-btn" id="btnRotate" data-i18n-title="rotateTip">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span data-i18n="rotateBtn">Rotate</span>
+          </button>
+          <button type="button" class="action-btn" id="btnRemove" data-i18n-title="removeTip">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span data-i18n="removeBtn">Remove</span>
+          </button>
+          <button type="button" class="action-btn" id="btnUndo" data-i18n-title="undoTip">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 14 4 9 9 4"></polyline>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+            </svg>
+            <span data-i18n="undoBtn">Undo</span>
+          </button>
+          <button type="button" class="action-btn" id="btnHint" data-i18n-title="hintTip">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"></path>
+            </svg>
+            <span data-i18n="hintBtn">Hint</span>
+          </button>
+          <button type="button" class="action-btn danger" id="btnReset" data-i18n-title="resetTip">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span data-i18n="resetBtn">Reset</span>
+          </button>
+        </div>
+
+        <!-- Compact Additive Color Legend (visible on desktop/tablet) -->
+        <div class="dock-section color-legend">
+          <div class="dock-header">
+            <span class="dock-title" data-i18n="colorMixTitle">Light Mixing (RGB)</span>
+          </div>
+          <div class="mix-grid">
+            <div class="mix-chip"><span class="sw r"></span>+<span class="sw g"></span>=<span class="sw y"></span></div>
+            <div class="mix-chip"><span class="sw r"></span>+<span class="sw b"></span>=<span class="sw m"></span></div>
+            <div class="mix-chip"><span class="sw g"></span>+<span class="sw b"></span>=<span class="sw c"></span></div>
+            <div class="mix-chip"><span class="sw r"></span>+<span class="sw g"></span>+<span class="sw b"></span>=<span class="sw w"></span></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Victory Overlay Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card victory-card">
+      <div class="victory-stars" id="victoryStars" aria-label="Star Rating">★★★</div>
+      <h2 id="victoryTitle" data-i18n="victoryTitle">Spectrum Harmonized!</h2>
+      <p id="victorySub" class="modal-sub" data-i18n="victorySub">All crystals are resonating at full brilliance.</p>
+      <div class="victory-metrics">
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="movesLabel">Moves</span>
+          <strong id="victoryMoves">0</strong>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label" data-i18n="parLabel">Par</span>
+          <strong id="victoryPar">0</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnReplay" data-i18n="replayBtn">Replay</button>
+        <button type="button" class="btn-primary" id="btnNextLevel" data-i18n="nextLevelBtn">Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div class="modal-backdrop hidden" id="levelsModal" role="dialog" aria-modal="true" aria-labelledby="levelsModalTitle">
+    <div class="modal-card levels-card">
+      <div class="modal-header">
+        <h2 id="levelsModalTitle" data-i18n="selectLevelTitle">Select Level</h2>
+        <button type="button" class="close-btn" id="closeLevels" aria-label="Close">&times;</button>
+      </div>
+      <div class="levels-grid" id="levelsGrid"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary full-width" id="btnLaunchEndless" data-i18n="generateEndlessBtn">Generate Endless Puzzle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play / Guide Modal -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" data-i18n="guideTitle">How to Play Prism Weave</h2>
+        <button type="button" class="close-btn" id="closeHelp" aria-label="Close">&times;</button>
+      </div>
+      <div class="help-body">
+        <p data-i18n="guideIntro">Guide glowing laser beams from emitters into every target crystal so each crystal receives its exact target color.</p>
+
+        <h3 data-i18n="guideOpticsHeading">Optical Pieces</h3>
+        <ul class="guide-list">
+          <li><strong data-i18n="toolMirror">Mirror</strong> — <span data-i18n="guideMirrorDesc">Reflects incoming beams 90° (/ or \). Tap again to rotate.</span></li>
+          <li><strong data-i18n="toolSplitter">Beam Splitter</strong> — <span data-i18n="guideSplitterDesc">Splits a beam into two (straight + 90° reflection) and also merges intersecting beams!</span></li>
+          <li><strong data-i18n="toolFilter">Color Filter (R / G / B)</strong> — <span data-i18n="guideFilterDesc">Allows only its matching RGB channel to pass through (e.g., turns White light into pure Red, Green, or Blue).</span></li>
+        </ul>
+
+        <h3 data-i18n="guideMixHeading">Additive Color Mixing</h3>
+        <div class="mix-grid large">
+          <div class="mix-chip"><span class="sw r"></span>+<span class="sw g"></span>=<span class="sw y"></span> <span data-i18n="colorYellow">Yellow</span></div>
+          <div class="mix-chip"><span class="sw r"></span>+<span class="sw b"></span>=<span class="sw m"></span> <span data-i18n="colorMagenta">Magenta</span></div>
+          <div class="mix-chip"><span class="sw g"></span>+<span class="sw b"></span>=<span class="sw c"></span> <span data-i18n="colorCyan">Cyan</span></div>
+          <div class="mix-chip"><span class="sw r"></span>+<span class="sw g"></span>+<span class="sw b"></span>=<span class="sw w"></span> <span data-i18n="colorWhite">White</span></div>
+        </div>
+
+        <h3 data-i18n="guideControlsHeading">Controls</h3>
+        <ul class="guide-list">
+          <li><strong data-i18n="controlsTouchLabel">Touch / Mouse:</strong> <span data-i18n="controlsTouchDesc">Tap an empty tile to place the selected optic, tap a placed optic to rotate it, drag to move, or right-click to remove.</span></li>
+          <li><strong data-i18n="controlsKeyLabel">Keyboard:</strong> <span data-i18n="controlsKeyDesc">Arrow keys / WASD to move cursor, Space / Enter to place or rotate, R to rotate, Backspace / Delete to remove, Z to undo, H for hint.</span></li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary full-width" id="btnStartPlaying" data-i18n="gotItBtn">Got It — Let's Play</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
